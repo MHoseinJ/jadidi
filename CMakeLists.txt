@@ -26,7 +26,8 @@ if(BUILDING_FOR_WINDOWS)
     find_package(sol2 CONFIG REQUIRED)
     find_package(box2d CONFIG REQUIRED) # Box2D uses CMake config
 
-    set(SDL2_LIBS SDL2::SDL2 SDL2::SDL2main)
+    # set(SDL2_LIBS SDL2::SDL2 SDL2::SDL2main)
+    set(SDL2_LIBS SDL2::SDL2)
     set(SDL2_IMAGE_LIBS SDL2_image::SDL2_image)
     set(SDL2_TTF_LIBS SDL2_ttf::SDL2_ttf)
     set(SDL2_MIXER_LIBS SDL2_mixer::SDL2_mixer)
@@ -56,6 +57,26 @@ else()
     set(SDL2_MIXER_LIBS ${SDL2_MIXER_LIBRARIES})
     set(LUA_LIBS ${LUA_LIBRARIES})
     set(BOX2D_LIBS box2d::box2d)
+endif()
+
+# sol2 is header-only
+if(TARGET sol2::sol2)
+    set(SOL2_LIBS sol2::sol2)
+elseif(TARGET sol2)
+    set(SOL2_LIBS sol2)
+else()
+    find_path(SOL2_INCLUDE_DIR
+        NAMES sol/sol.hpp
+        HINTS "$ENV{HOME}/.jadidi/include"
+        REQUIRED
+    )
+
+    add_library(jadidi_sol2 INTERFACE)
+    target_include_directories(jadidi_sol2 INTERFACE
+        "${SOL2_INCLUDE_DIR}"
+    )
+
+    set(SOL2_LIBS jadidi_sol2)
 endif()
 
 # sources
@@ -90,7 +111,7 @@ target_link_libraries(jadidi PRIVATE
     ${SDL2_MIXER_LIBS}
     OpenGL::GL
     ${LUA_LIBS}
-    sol2
+    ${SOL2_LIBS}
     ${BOX2D_LIBS}
 )
 

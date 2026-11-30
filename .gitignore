@@ -1,13 +1,42 @@
-cmake-build-*/
-build/
+
+# Build directories
+/build/
+/build-*/
+/cmake-build-*/
+
+# Build archives
+/build-win.zip
+
+# vcpkg
+/vcpkg_installed/
+
+# Compiled files
 *.o
 *.obj
 *.a
+*.lib
 *.so
 *.dll
 *.exe
-.idea/
-*.user
-.clang-format
-.cache/
+*.pdb
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
 compile_commands.json
+build.ninja
+.ninja_deps
+.ninja_log
+
+# IDE and editor files
+.idea/
+.vscode/
+*.user
+*.swp
+*.swo
+
+# Cache
+.cache/
+
+# Local formatting configuration
+.clang-format

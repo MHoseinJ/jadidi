@@ -1,0 +1,29 @@
+{
+  "name": "jadidi",
+  "version-string": "1.0.0",
+  "builtin-baseline": "ba33ef1a2fb3c6519e819cd767bb8fd1677f1323",
+  "dependencies": [
+    "sdl2",
+    {
+      "name": "sdl2-image",
+      "features": ["libjpeg-turbo"]
+    },
+    "sdl2-ttf",
+    {
+      "name": "sdl2-mixer",
+      "features": ["mpg123"]
+    },
+    {
+      "name": "lua",
+      "version>=": "5.4.8"
+    },
+    "sol2",
+    "box2d"
+  ],
+  "overrides": [
+    {
+      "name": "lua",
+      "version": "5.4.8"
+    }
+  ]
+}
