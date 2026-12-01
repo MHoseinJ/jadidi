@@ -22,6 +22,10 @@ function Vector2.new(x, y) end
 ---@param pos Vector2
 function Vector2:set(pos) end
 
+---@param x integer
+---@param y integer
+function Vector2:set(x, y) end
+
 ---@param diff Vector2
 function Vector2:move(diff) end
 
