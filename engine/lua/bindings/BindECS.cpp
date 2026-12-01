@@ -10,6 +10,7 @@
 #include "lua/GameObjectHandle.h"
 #include "lua/LuaApi.h"
 #include "lua/LuaBindings.h"
+#include "utils/math/vector.h"
 #include <sol/error.hpp>
 
 void LuaBindings::bindECS(sol::state& lua) {
@@ -80,6 +81,9 @@ void LuaBindings::bindECS(sol::state& lua) {
             }
         ),
         "reload", &Text::Reload,
+        "size", [](Text& self)->Vector2{
+            return self.size();
+        },
         "fontName",
         sol::property(
             [](Text& self) -> std::string& { return self.fontName; },
