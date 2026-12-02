@@ -7,7 +7,7 @@
 ------------------------------
 
 ---@class Json
-local Json = {}
+Json = {}
 
 ---@param path string
 ---@return table|nil
