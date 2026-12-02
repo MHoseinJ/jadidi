@@ -12,6 +12,7 @@
 #include "lua/LuaBindings.h"
 #include "utils/math/vector.h"
 #include <sol/error.hpp>
+#include <sol/property.hpp>
 
 void LuaBindings::bindECS(sol::state& lua) {
 
@@ -48,12 +49,20 @@ void LuaBindings::bindECS(sol::state& lua) {
         }),
     "isTrigger", &BoxCollider::isTrigger,
     "rebuildBody", &BoxCollider::rebuildBody,
-    "overlap",
-    sol::overload(
-        [](BoxCollider& self, BoxCollider& other) { return IsColliding(&self, &other); },
-        [](BoxCollider& self, Vector2& point) { return IsColliding(&point, &self); }));
-    lua.new_usertype<Button>("Button", sol::base_classes, sol::bases<Component>(),
-        "addFunction", &Button::addFunction, "zOrder", &Button::zOrder);
+    "overlap",sol::overload(
+        [](BoxCollider& self, BoxCollider& other) {
+            return IsColliding(&self, &other);
+        },
+        [](BoxCollider& self, Vector2& point) {
+            return IsColliding(&point, &self); 
+        })
+    );
+    
+    lua.new_usertype<Button>("Button", 
+        sol::base_classes, sol::bases<Component>(),
+        "addFunction", &Button::addFunction,
+        "zOrder", &Button::zOrder
+    );
 
     lua.new_usertype<Sprite>("Sprite", sol::base_classes, sol::bases<Component>(),
         "zIndex", &Sprite::z_index,
@@ -115,7 +124,6 @@ void LuaBindings::bindECS(sol::state& lua) {
         "Pause", &Animator::Pause,
         "Resume", &Animator::Resume,
         "Stop", &Animator::Stop,
-        "SetSpeed", &Animator::SetSpeed,
         "playing",
         sol::property(
             [](Animator& self) -> bool { return self.playing; },
@@ -326,18 +334,19 @@ void LuaBindings::bindECS(sol::state& lua) {
     );
 
     lua.new_usertype<Audio>("Audio", sol::base_classes, sol::bases<Component>(),
-        "name", &Audio::name,
+        "name", sol::readonly(&Audio::name),
         "spatial", &Audio::spatial,
         "maxDistance", &Audio::maxDistance,
-        "channel", &Audio::channel,
-        "loops", &Audio::loops,
+        "channel", sol::readonly(&Audio::channel),
+        "loops", sol::readonly(&Audio::loops),
         "volume",
         sol::property(
             [](Audio& self) -> int { return self.GetVolume(); },
             [](Audio& self, int value) { self.SetVolume(value); }
         ),
         "Play", &Audio::Play,
-        "Stop", &Audio::Stop);
+        "Stop", &Audio::Stop
+    );
 
     lua.new_usertype<RaycastHit>(
         "RaycastHit",
