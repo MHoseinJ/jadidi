@@ -16,6 +16,7 @@ struct Audio final : Component {
     void Update(float dt) override;
     void SetVolume(int volume_in);
     [[nodiscard]] int GetVolume() const;
+    void OnDestroy() override;
     void DeSerialize(const Json& j) override;
     nlohmann::json Serialize() const override {
         return {

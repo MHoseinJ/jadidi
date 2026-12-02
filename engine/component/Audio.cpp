@@ -34,6 +34,10 @@ void Audio::SetVolume(const int volume_in) {
     AudioSystem::getInstance().SetSpecificSoundVolume(name, volume);
 }
 
+void Audio::OnDestroy() {
+    AudioSystem::getInstance().StopSpecificSoundEffect(name);
+}
+
 void Audio::DeSerialize(const Json& j) {
     name = j.get<std::string>("name", "");
     loops = j.get<int>("loops", 1);
