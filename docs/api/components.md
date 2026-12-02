@@ -1,66 +1,89 @@
 # Components
 
-Components are attached to a `GameObject` and run every frame through `GameObject::Update(dt)`, which calls `Update(dt)` on each component in the object's component map.
+Components are the building blocks of a `GameObject`. Each component provides a specific functionality, such as rendering sprites, playing audio, handling physics, or controlling animations.
 
-This page documents every component exposed to Lua, the base `Component` user type, and the component names accepted by `obj:addComponent(name)` / `obj:getComponent(name)`.
+Components are attached to a `GameObject` and managed by it. During each frame, `GameObject::Update(dt)` calls `Update(dt)` on its attached components, allowing them to perform their per-frame logic.
 
-## Component names
+## Component Types
 
-| Name | C++ type |
-|------|----------|
-| `sprite` | `Sprite` |
-| `animator` | `Animator` |
-| `text` | `Text` |
-| `button` | `Button` |
-| `audio` | `Audio` |
-| `boxCollider` | `BoxCollider` |
-| `rigidbody` | `Rigidbody` |
-| `lua:<path>` | `LuaComponent` |
-| `transform` | `Transform` (always present; cannot be added) |
+The following component types are available to Lua scripts through `GameObject:addComponent(name)` and `GameObject:getComponent(name)`.
 
-`addComponent("lua:<path>")` is the dynamic equivalent of the `"lua:<path>"` key in a scene file.
+| Name | C++ Type | Description |
+|------|----------|-------------|
+| `sprite` | `Sprite` | Renders a texture or sprite. |
+| `animator` | `Animator` | Controls sprite animations. |
+| `text` | `Text` | Displays text. |
+| `button` | `Button` | Provides button functionality. |
+| `audio` | `Audio` | Handles audio playback. |
+| `boxCollider` | `BoxCollider` | Defines a box-shaped collision area. |
+| `rigidbody` | `Rigidbody` | Handles physics simulation. |
+| `lua:<path>` | `LuaComponent` | Attaches a Lua script as a component. |
+| `transform` | `Transform` | Provides the object's position, rotation, and scale. |
 
-## Component base
+### Adding and Retrieving Components
 
-All components share a common user type named `Component` in Lua. Its members apply to every component instance, but many of them only work on specific component types; using them on the wrong type raises a Lua error.
+Use `addComponent(name)` to attach a new component to a `GameObject`, or `getComponent(name)` to retrieve an existing one.
 
-### Members
+```lua
+-- Attach a new Sprite component
+local sprite = obj:addComponent("sprite")
 
-| Member | Kind | Works on | Description |
-|--------|------|----------|-------------|
-| `Play(name, loops?)` | method | `Animator`, `Audio` | For `Animator`, plays the named animation. For `Audio`, plays the named sound with `loops` (default `0` for `Animator`, `0` for `Audio` in this binding — see notes). Raises if the component is neither. |
-| `Pause()` | method | `Animator` | Pauses the animation. Raises on other components. |
-| `Resume()` | method | `Animator` | Resumes a paused animation. Raises on other components. |
-| `Stop()` | method | `Animator`, `Audio` | Stops the animation or sound. Raises on other components. |
-| `SetSpeed(speed)` | method | `Animator` | Sets playback speed. Raises on other components. |
-| `zIndex` | property (int) | `Sprite` | Sprite draw order. Assigning marks the renderer dirty. Raises on other components. |
-| `path` | property (string) | `Sprite` | Texture path. Assigning reloads the texture. Raises on other components. |
-| `reload()` | method | `Sprite`, `Text` | Reloads the underlying texture. Raises on other components. |
-| `srcRect` | property (`SDL_Rect`) | `Sprite` | Source rectangle within the texture. Raises on other components. |
-| `color` | property (`Color`) | `Sprite`, `Text` | Tint color. Assigning to `Text.color` triggers a reload. Raises on other components. |
-| `velocity` | property (`Vector2`) | `Rigidbody` | Body velocity. Raises on other components. |
-| `density` | property (number) | `Rigidbody` | Body density. Raises on other components. |
-| `friction` | property (number) | `Rigidbody` | Body friction. Raises on other components. |
-| `applyImpulse(impulse)` | method | `Rigidbody` | Applies an impulse. Raises on other components. |
-| `bodyType` | property (int) | `Rigidbody` | `0` = static, `1` = kinematic, `2` = dynamic. Raises on other components. |
-| `size` | property (`Vector2`) | `Sprite`, `Text`, `BoxCollider` | For `Sprite`/`Text`, read-only effective size. For `BoxCollider`, read/write; assigning rebuilds the body. Raises on other components. |
-| `text` | property (string) | `Text` | Text content. Assigning triggers a reload. Raises on other components. |
-| `fontName` | property (string) | `Text` | Font file name. Assigning triggers a reload. Raises on other components. |
-| `fontSize` | property (int) | `Text` | Font size in pixels. Assigning triggers a reload. Raises on other components. |
-| `addFunction(fn, mouse)` | method | `Button` | Registers `fn` for a mouse button. Raises on other components. |
-| `zOrder` | property (int) | `Button` | Button ordering. Raises on other components. |
-| `name` | property (string) | `Audio` | Sound name. Raises on other components. |
-| `spatial` | property (bool) | `Audio` | Whether the sound is spatialized. Raises on other components. |
-| `maxDistance` | property (number) | `Audio` | Maximum audible distance. Raises on other components. |
-| `volume` | property (int) | `Audio` | Volume. Reads via `GetVolume`, writes via `SetVolume`. Raises on other components. |
-| `loops` | property (int) | `Audio` | Number of loops. Raises on other components. |
-| `overlap(other)` | method | `BoxCollider` | Overlap test against another `BoxCollider` or a `Vector2` point. Raises on other components. |
+-- Retrieve an existing Sprite component
+local sprite = obj:getComponent("sprite")
+```
 
-### Notes on the generic methods
+**Special cases:**
 
-- `Component.Play(name, loops)` — the binding signature is `(name, loops = 0)`. For `Animator`, only `name` is used; for `Audio`, `name` and `loops`.
-- The generic `Component` user type exists so a script can call methods like `comp:Stop()` on a component obtained from `getComponent`, without knowing its concrete type. It throws a Lua error if the component is not of a compatible type.
-- Components have their own user types (`Sprite`, `Animator`, etc.). Those bind a subset of these members again for clarity and to expose type-specific fields (for example, `Animator.playing` and `Animator.speed`).
+- `transform` is automatically available on every `GameObject`. It cannot be added manually.
+- `lua:<path>` attaches a Lua script using its file path. This is equivalent to declaring a `"lua:<path>"` component in a scene file.
+
+## Component Base Class
+
+All component types inherit from the base `Component` class.
+
+The base class exposes a reference to the `GameObject` the component is attached to. Individual component types inherit this property alongside their own functionality.
+
+| Property | Type | Access | Description |
+|----------|------|--------|-------------|
+| `owner` | `GameObject` | Read-only | The `GameObject` this component is attached to. |
+
+For example:
+
+```lua
+local sprite = obj:getComponent("sprite")
+
+-- Access the GameObject that owns this component
+local owner = sprite.owner
+```
+
+## IDE Support and Type Annotations
+
+Lua's language servers and IDEs cannot automatically determine the concrete component type returned by `addComponent(name)` or `getComponent(name)`.
+
+To enable accurate code completion, type information, and diagnostics, use Lua Language Server annotations (`---@type`) to explicitly specify the expected component type.
+
+```lua
+---@type Sprite
+local sprite = obj:getComponent("sprite")
+
+---@type Rigidbody
+local rigidbody = obj:addComponent("rigidbody")
+```
+
+Use the corresponding component type for each component:
+
+```lua
+---@type Animator
+local animator = obj:getComponent("animator")
+
+---@type BoxCollider
+local collider = obj:getComponent("boxCollider")
+
+---@type Text
+local text = obj:getComponent("text")
+```
+
+These annotations are used by development tools and do not change the runtime behavior of the component.
 
 ## Sprite
 
