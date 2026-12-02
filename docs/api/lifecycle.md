@@ -131,12 +131,19 @@ A `LuaComponent` is created when a scene JSON object has a key of the form `"lua
 
 When the scene is loaded, for each Lua component:
 
+> **Hook order at load time:** `awake` (implicit) → `init(data)` → (first frame) → `start()` → `update(dt)` every frame → `onDestroy()` on unload/destroy. `init` always runs before `start`.
+
 1. **`awake()`** runs. It creates a fresh Lua environment with the global table as fallback, sets `owner` in that environment to the handle for this object, then loads and executes the script chunk.
-2. During loading, `init(data)` is available inside the script environment and receives the object's JSON entry for that `"lua:..."` key as a Lua table. Its `env["init"]` is called from `DeSerialize` if defined.
+
+2. **`init(data)`** runs — immediately after the script chunk has loaded, and before `start()`. It receives the object's JSON entry for that `"lua:..."` key, converted to a Lua table (an empty table if the JSON value is `{}`). It is optional; if the script does not define `init`, nothing is called.
+
 3. The following script functions are captured if defined: `start`, `update`, `onDestroy`, `onCollisionEnter`, `onCollisionExit`, `onTriggerEnter`, `onTriggerExit`.
-4. **First `Update` call**: `LuaComponent` calls the script's `start()` exactly once (guarded by `started`), then calls `update(dt)`.
-5. **Subsequent frames**: only `update(dt)` runs.
-6. **On destruction**: if `onDestroy` is defined, it runs.
+
+4. **First `Update` call:** `LuaComponent` calls the script's `start()` exactly once (guarded by `started`), then calls `update(dt)`.
+
+5. **Subsequent frames:** only `update(dt)` runs.
+
+6. **On destruction:** if `onDestroy` is defined, it runs.
 
 ### Callback arguments
 
@@ -162,7 +169,3 @@ Errors from Lua are caught per call and logged; they do not terminate the engine
 - A chunk that fails to load or execute during `awake()` prevents the component's script functions from being registered. The error is logged with the script path.
 - Errors in `init`, `start`, `update`, `onDestroy`, and collision/trigger callbacks are caught and logged with the script path.
 - Errors in per-object collision callbacks set directly on a `GameObject` are caught and logged.
-
-## Note on `core.d.lua`
-
-The `init()` function declared in the IDE autocomplete file is **not** invoked by the engine. It exists only in `core.d.lua`. The actual engine entry points are `main.cpp` and `run()`. The real per-script hooks are `awake` (implicit, when the script loads), `init`, `start`, `update`, and the collision/trigger callbacks.

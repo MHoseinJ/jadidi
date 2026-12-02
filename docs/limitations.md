@@ -85,14 +85,6 @@ Note: assigning `collider.size = v` through the `BoxCollider` user type sets the
 
 **What to do.** Use only `"opengl"` or `"sdl"`. An invalid value will run the SDL backend with a warning, which may be fine, but the warning text is misleading. If you intended OpenGL, fix the value.
 
-## `core.d.lua` declares an `init()` hook that the engine never calls
-
-**What happens.** `core.d.lua` declares a global `init()` function and a `start()` / `update(dt)` pair as if they were engine hooks. Only `start()` and `update(dt)` are real — they are the `LuaComponent` script hooks. The `init()` in `core.d.lua` is not invoked by the engine.
-
-**Why.** The file is IDE autocompletion metadata. It is maintained separately from the C++ and is not authoritative.
-
-**What to do.** Do not rely on a global `init()` being called. The per-script hook that receives the `lua:<path>` data is the script's own `init(data)`, declared inside the script file itself, not in `core.d.lua`. See [Lifecycle](api/lifecycle.md#lua-script-lifecycle-luacomponent).
-
 ## `BindAsset` is a TODO
 
 **What happens.** `BindAsset.cpp` contains:
