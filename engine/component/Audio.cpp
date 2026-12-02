@@ -14,6 +14,7 @@ void Audio::Play(const std::string& audio_name, const int loop) {
 void Audio::Stop() {
     AudioSystem::getInstance().StopSpecificSoundEffect(name);
     name = "";
+    channel = -1;
 }
 
 void Audio::Update(float dt) {
@@ -29,8 +30,8 @@ int Audio::GetVolume() const {
 }
 
 void Audio::SetVolume(const int volume_in) {
-    volume = volume_in;
-    AudioSystem::getInstance().SetSpecificSoundVolume(name, static_cast<int>(volume_in));
+    volume = std::clamp(volume_in, 0, 128);
+    AudioSystem::getInstance().SetSpecificSoundVolume(name, volume);
 }
 
 void Audio::DeSerialize(const Json& j) {
@@ -43,7 +44,7 @@ void Audio::DeSerialize(const Json& j) {
 }
 
 float CalculateSpatialVolume(const float distance, const float maxDistance, const float volume) {
-    if (distance > maxDistance) {
+    if (maxDistance <= 0.0f || distance > maxDistance) {
         return 0.0f;
     }
     const float normalized_distance = distance / maxDistance;
