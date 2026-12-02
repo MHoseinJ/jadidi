@@ -6,18 +6,30 @@
 ----   COMPONENT SYSTEM   ----
 ------------------------------
 
+---Registers a global Lua function callable from scripts.
+---Note: the lua function and the file it self should be loaded in the current scene
+---@param name string The global name to register
+---@param func function The function implementation
+function registerFunction(name, func) end
+
 ---@class Component
 ---The GameObject that owns this component
 ---@field owner GameObject
 Component = {}
 
 ---@class Transform : Component
----The position of the object in 2D space
----@field position Vector2
----The scale of the object (default is 1.0, 1.0)
----@field scale Vector2
----The rotation of the object in degrees (clockwise)
+---The local position of the object in 2D space (returns a PositionProxy)
+---@field position PositionProxy
+---The local scale of the object (returns a ScaleProxy)
+---@field scale ScaleProxy
+---The local rotation of the object in degrees (clockwise)
 ---@field rotation number
+---The world position (readonly)
+---@field worldPosition Vector2
+---The world scale (readonly)
+---@field worldScale Vector2
+---The world rotation in degrees (readonly)
+---@field worldRotation number
 Transform = {}
 
 ---@class Sprite : Component
@@ -27,8 +39,11 @@ Transform = {}
 ---@field zIndex integer
 ---The color of the sprite (used when no texture is set)
 ---@field color Color
----Whether the sprite has a valid texture loaded
+---Whether the sprite has a valid texture loaded (readonly)
 ---@field hasTexture boolean
+---The source rectangle for rendering (used for sprite sheets).
+---Allows you to define which part of the texture to draw.
+---@field srcRect SDL_Rect
 Sprite = {}
 
 ---Reloads the sprite texture.
@@ -38,14 +53,12 @@ function Sprite:reload() end
 ---@return Vector2
 function Sprite:size() end
 
----The source rectangle for rendering (used for sprite sheets).
----Allows you to define which part of the texture to draw.
 ---@class SDL_Rect
 ---@field x integer The x position of the rectangle
 ---@field y integer The y position of the rectangle
 ---@field w integer The width of the rectangle
 ---@field h integer The height of the rectangle
-Sprite.srcRect = {}
+SDL_Rect = {}
 
 ---@class Text : Component
 ---The text that you want to show
@@ -75,8 +88,8 @@ Animator = {}
 
 ---Plays the specified animation.
 ---@param name string The name of the animation to play
----@param loops integer The count of cycles to play animation (infinite)
-function Animator:Play(name, loops) end
+---@param restart boolean If true, restarts from the first frame (default: false)
+function Animator:Play(name, restart) end
 
 ---Pauses the current animation.
 function Animator:Pause() end
@@ -86,10 +99,6 @@ function Animator:Resume() end
 
 ---Stops the current animation and resets it.
 function Animator:Stop() end
-
----Sets the playback speed of the animation.
----@param s number The speed multiplier
-function Animator:SetSpeed(s) end
 
 ---@class Rigidbody : Component
 ---The current velocity vector of the rigidbody.
@@ -152,39 +161,38 @@ function BoxCollider:overlap(other) end
 function BoxCollider:overlap(point) end
 
 ---@class Audio : Component
----get name of audio that is playing
+---The name of the audio that is playing (readonly)
 ---@field name string
----set and get the spatial boolean
+---Whether the audio is spatial (read-write)
 ---@field spatial boolean
----set and get the value of maxDistance
+---The maximum distance for spatial audio (read-write)
 ---@field maxDistance number
----get the channel of audio playing on
+---The channel the audio is playing on (readonly)
 ---@field channel integer
----get and set the number of loops
+---The number of loops (readonly)
 ---@field loops integer
+---The volume of the audio, 0-128 (read-write via property)
+---@field volume integer
 Audio = {}
 
 ---Play function
 ---@param name string The registered name of the sound
----@param loop number Count of cycles to play (-1 for infinite cycles)
+---@param loop integer Count of cycles to play (-1 for infinite cycles)
 function Audio:Play(name, loop) end
 
 ---Stop function
 function Audio:Stop() end
 
----Get current volume (0-128)
----@return integer
-function Audio:GetVolume() end
-
----Set volume (0-128)
----@param volume integer
-function Audio:SetVolume(volume) end
-
 ---@class GameObject
+---The unique id of the GameObject (readonly)
 ---@field id integer
+---The name of the GameObject
 ---@field name string
+---The tag of the GameObject
 ---@field tag string
+---The transform of the GameObject
 ---@field transform Transform
+---Whether the GameObject is valid (readonly)
 ---@field valid boolean
 ---@field onCollisionEnter fun(other: GameObject)|nil
 ---@field onCollisionExit fun(other: GameObject)|nil
