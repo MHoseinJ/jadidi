@@ -131,7 +131,6 @@ void SDLRenderer::drawScene(std::vector<std::unique_ptr<GameObject>>& objects, c
 }
 
 void SDLRenderer::endFrame() {
-    renderLog();
     SDL_RenderPresent(sdlRenderer);
     dirtyList = false;
 }
