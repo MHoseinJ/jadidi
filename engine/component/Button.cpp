@@ -4,7 +4,7 @@
 #include "lua/LuaBindings.h"
 
 void Button::callFunction(const int mouseKey) {
-    const auto it = functions.find(mouseKey - 1);
+    const auto it = functions.find(mouseKey);
     if (it == functions.end()) {
         return;
     }
