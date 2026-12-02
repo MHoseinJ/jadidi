@@ -93,16 +93,6 @@ Note: assigning `collider.size = v` through the `BoxCollider` user type sets the
 
 **What to do.** Do not rely on a global `init()` being called. The per-script hook that receives the `lua:<path>` data is the script's own `init(data)`, declared inside the script file itself, not in `core.d.lua`. See [Lifecycle](api/lifecycle.md#lua-script-lifecycle-luacomponent).
 
-## `Json` binding is not wired in the version inspected
-
-**What happens.** `LuaBindings.h` declares `bindJson`, and `BindJson.cpp` defines it, but `Lua::init()` in `LuaBindings.cpp` does not call it. If that is still the case in your build, the `Json` table does not exist at runtime.
-
-**Why.** `Lua::init()` calls, in order: `bindCore`, `bindMath`, `bindInput`, `bindDebug`, `bindAsset`, `bindState`, `bindECS`, `bindScene`. There is no `bindJson` call.
-
-**Status.** The engine author reports this as fixed in their current working copy. If your build includes the fix, ignore this entry; if you are on a build before the fix, `Json` will be `nil` and any script calling `Json.read` or `Json.write` will error.
-
-**What to do.** Confirm the behavior on the build you are using. This entry should be removed once the fix is verified in a released build.
-
 ## `BindAsset` is a TODO
 
 **What happens.** `BindAsset.cpp` contains:
