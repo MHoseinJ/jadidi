@@ -105,7 +105,9 @@ Each entry in `objects` is an object definition. A minimal object with a Lua scr
       "objects": [
         {
           "name": "Player",
-          "lua:Scripts/player.lua": {}
+          "lua:Scripts/player.lua": {
+            "health": 100
+          }
         }
       ]
     }
@@ -117,6 +119,12 @@ See [Formats — scene](formats/scene.md) for the full schema.
 ### Scripts/player.lua
 
 A minimal script that rotates its object:
+
+    local health = 0
+
+    function init(data)
+        hp = data.health
+    end
 
     function start()
         Log.print("Player ready")

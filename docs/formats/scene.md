@@ -239,6 +239,8 @@ In `Scripts/player.lua`:
 
 The script is loaded via `awake()` before any other component on the object is processed. This means an `init` function can use `owner:getComponent(...)` to inspect other components only after they are added — they are not yet present during `init`. If you need to read sibling components, do so from `start()`.
 
+init(data) is called right after the script chunk loads and before start(). Ordering: awake (implicit) → init(data) → (first frame) → start() → update(dt). [See Lifecycle → Lua script lifecycle](../api/lifecycle.md#lua-script-lifecycle).
+
 ## Loading order
 
 1. `onExit()` on the current scene.
