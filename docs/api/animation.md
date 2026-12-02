@@ -10,7 +10,7 @@ An `Animator` component plays named animations on a sibling `Sprite`. The animat
 
 | What | Where |
 |------|-------|
-| The `Animator` component: `Play`, `Pause`, `Resume`, `Stop`, `SetSpeed`, `speed`, `playing` | [Components → Animator](components.md#animator) |
+| The `Animator` component: `Play`, `Pause`, `Resume`, `Stop`, `speed`, `playing` | [Components → Animator](components.md#animator) |
 | How animation frames are applied to the sprite | [Components → Animator → Behavior](components.md#animator) |
 | The animation file schema (`frame_w`, `frame_h`, `start`, `end`, `frame_time`, `loop`) | [Formats → Animation files](../formats/animation.md) |
 | How to declare an `Animator` in a scene | [Formats → Scene files → Animator](../formats/scene.md#animator) |
