@@ -42,8 +42,8 @@ Every `GameObject` has one `Transform`, exposed as `obj.transform`. It stores lo
 
 | Property | Type | Access | Description |
 |----------|------|--------|-------------|
-| `position` | `Vector2` | read/write | Local position (assigning calls `setLocalPosition`) |
-| `scale` | `Vector2` | read/write | Local scale (assigning calls `setLocalScale`) |
+| `position` | `PositionProxy` | read/write | Local position (assigning calls `setLocalPosition`) |
+| `scale`    | `ScaleProxy`    | read/write | Local scale (assigning calls `setLocalScale`) |
 | `rotation` | number | read/write | Local rotation in degrees (assigning calls `setLocalRotation`) |
 | `worldPosition` | `Vector2` | read-only | World position |
 | `worldScale` | `Vector2` | read-only | World scale |

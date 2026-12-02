@@ -45,14 +45,52 @@ Both fields are writable.
 
 The operators are bound to `Vector2`'s corresponding member operators. Vector + vector and vector - vector are supported; multiplication and division are by scalar.
 
+## PositionProxy
+
+The type returned by `Transform.position`. It behaves like a mutable
+`Vector2` for local position, but it is a distinct user type: it has
+`x` and `y` fields, `set`, `move`, and the arithmetic operators — but
+**not** the read-only `Vector2` helpers (`length`, `normalized`,
+`distance`, `dot`).
+
+### Fields
+| Field | Type | Description |
+|-------|------|-------------|
+| `x` | number | X component (writable) |
+| `y` | number | Y component (writable) |
+
+### Methods
+| Method | Signature | Description |
+|--------|-----------|-------------|
+| `set` | `p:set(x, y)` or `p:set(v)` | Sets both components |
+| `move` | `p:move(dx, dy)` or `p:move(diff)` | Moves by a delta |
+
+### Operators
+`p + v`, `p - v`, `p * number`, `p / number` return a `Vector2`.
+
+## ScaleProxy
+
+The type returned by `Transform.scale`. Same shape as `PositionProxy`:
+`x`, `y`, `set`, `move`, and the same operators. Use it to read or
+write an object's local scale.
+
 ## Color
 
 An RGBA color. It is bound from `SDL_Color`, so it uses the SDL channel layout.
 
 ### Construction
 
-    Color()                   -- RGBA (0, 0, 0, 0) — does not set defaults for you
+`Color` can be constructed using any of the following forms:
 
+```lua
+Color.new()                -- RGBA (0, 0, 0, 0)
+Color.new(r, g, b)         -- RGB, alpha defaults to 255
+Color.new(r, g, b, a)      -- RGBA
+```
+
+- `Color.new()` creates a fully transparent black color.
+- `Color.new(r, g, b)` creates a color using the specified RGB values, with alpha set to 255 (fully opaque).
+- `Color.new(r, g, b, a)` creates a color using the specified RGBA values.
 > The binding only exposes the default constructor. `Color()` leaves the channels undefined; assign them before use.
 
 ### Fields
