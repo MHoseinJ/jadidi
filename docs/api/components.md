@@ -133,7 +133,6 @@ Animations are loaded from `Animations/<name>.json` the first time they are play
 | `Pause` | `animator:Pause()` | Stops advancing frames |
 | `Resume` | `animator:Resume()` | Resumes advancing frames |
 | `Stop` | `animator:Stop()` | Stops and clears the current animation |
-| `SetSpeed` | `animator:SetSpeed(speed)` | Sets playback speed, clamped to `>= 0` |
 
 ### Behavior
 
@@ -256,7 +255,7 @@ Gives a `GameObject` a physical body. A `Rigidbody` requires a `BoxCollider` on 
 
 | Property | Type | Access | Description |
 |----------|------|--------|-------------|
-| `bodyType` | int | read/write | `0` static, `1` kinematic, `2` dynamic |
+| `bodyType` | int | read/write | `0` static, `1` dynamic, `2` kinematic |
 | `density` | number | read/write | Body density. Assigning calls `setDensity` |
 | `friction` | number | read/write | Body friction. Assigning calls `setFriction` |
 | `velocity` | `Vector2` | read/write | Body velocity. Assigning calls `setVelocity` |
