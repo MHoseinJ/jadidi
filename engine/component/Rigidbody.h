@@ -3,6 +3,7 @@
 #include "Transform.h"
 #include "component/Collider.h"
 #include "physics/Wrapper.h"
+#include "utils/math/vector2ref.h"
 
 struct Rigidbody final : Component {
     Transform* transform = nullptr;
@@ -16,6 +17,9 @@ struct Rigidbody final : Component {
     void OnCreate() override;
     void Update(float deltaTime) override;
     void OnDestroy() override;
+
+    Vector2Ref getVelocityRef();
+    
     void setBodyType(BodyType type);
     void setDensity(float value);
     void setFriction(float value);

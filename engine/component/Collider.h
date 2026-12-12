@@ -2,6 +2,7 @@
 #include "Component.h"
 #include "utils/math/vector.h"
 #include "physics/Wrapper.h"
+#include "utils/math/Vector2Ref.h"
 
 struct BoxCollider final : Component {
     Vector2 size;
@@ -23,6 +24,8 @@ struct BoxCollider final : Component {
     }
     void rebuildBody();
     void SyncToPhysics();
+
+    Vector2Ref getSizeRef();
 
     std::string typeName() const override { return "boxCollider"; }
 };

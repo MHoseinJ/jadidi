@@ -59,6 +59,27 @@ void Rigidbody::Update(const float) {
     );
 }
 
+Vector2Ref Rigidbody::getVelocityRef() {
+    // Capture a handle, not `this`.
+    GameObjectHandle handle(owner->id);
+    return Vector2Ref(
+        [handle]() -> Vector2 {
+            GameObject* go = handle.resolve();
+            if (!go) return Vector2{0, 0};
+            Rigidbody* rb = go->getComponent<Rigidbody>();
+            if (!rb) return Vector2{0, 0};
+            return rb->velocity;
+        },
+        [handle](const Vector2& v) {
+            GameObject* go = handle.resolve();
+            if (!go) return;
+            Rigidbody* rb = go->getComponent<Rigidbody>();
+            if (!rb) return;
+            rb->setVelocity(v);
+        }
+    );
+}
+
 float Rigidbody::getRotation() const {
     return physics->getRotation(const_cast<Object*>(&object));
 }

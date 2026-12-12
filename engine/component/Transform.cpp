@@ -38,6 +38,40 @@ void Transform::markDirty()
     }
 }
 
+Vector2Ref Transform::getPositionRef() {
+    GameObjectHandle handle(owner->id);
+
+    return Vector2Ref(
+        [handle]() -> Vector2 {
+            GameObject* go = handle.resolve();
+            if (!go) return Vector2{0.0f, 0.0f};
+            return go->transform.getLocalPosition();
+        },
+        [handle](const Vector2& v) {
+            GameObject* go = handle.resolve();
+            if (!go) return;
+            go->transform.setLocalPosition(v);
+        }
+    );
+}
+
+Vector2Ref Transform::getScaleRef() {
+    GameObjectHandle handle(owner->id);
+
+    return Vector2Ref(
+        [handle]() -> Vector2 {
+            GameObject* go = handle.resolve();
+            if (!go) return Vector2{1.0f, 1.0f};
+            return go->transform.getLocalScale();
+        },
+        [handle](const Vector2& v) {
+            GameObject* go = handle.resolve();
+            if (!go) return;
+            go->transform.setLocalScale(v);
+        }
+    );
+}
+
 void Transform::setLocalPosition(const Vector2& position)
 {
     localPosition = position;

@@ -53,6 +53,28 @@ void BoxCollider::rebuildBody() {
     }
 }
 
+Vector2Ref BoxCollider::getSizeRef() {
+    GameObjectHandle handle(owner->id);
+
+    return Vector2Ref(
+        [handle]() -> Vector2 {
+            GameObject* go = handle.resolve();
+            if (!go) return Vector2{0.0f, 0.0f};
+            BoxCollider* c = go->getComponent<BoxCollider>();
+            if (!c) return Vector2{0.0f, 0.0f};
+            return c->size;
+        },
+        [handle](const Vector2& v) {
+            GameObject* go = handle.resolve();
+            if (!go) return;
+            BoxCollider* c = go->getComponent<BoxCollider>();
+            if (!c) return;
+            c->size = v;
+            c->rebuildBody();
+        }
+    );
+}
+
 void BoxCollider::Update(float) {
     if (!ownsPhysicsBody)
         return;

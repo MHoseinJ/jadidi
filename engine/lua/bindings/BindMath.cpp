@@ -2,6 +2,7 @@
 #include "utils/math/vector.h"
 #include <SDL2/SDL.h>
 #include "component/Transform.h"
+#include "utils/math/vector2ref.h"
 
 void LuaBindings::bindMath(sol::state& lua) {
     lua.new_usertype<SDL_Rect>("SDL_Rect",
@@ -32,42 +33,41 @@ void LuaBindings::bindMath(sol::state& lua) {
         sol::meta_function::division, static_cast<Vector2 (Vector2::*)(float) const>(&Vector2::operator/)
     );
 
-    lua.new_usertype<PositionProxy>("PositionProxy",
-        "x", sol::property(&PositionProxy::getX, &PositionProxy::setX),
-        "y", sol::property(&PositionProxy::getY, &PositionProxy::setY),
-
-        "set", sol::overload(
-            static_cast<void (PositionProxy::*)(float, float)>(&PositionProxy::set),
-            static_cast<void (PositionProxy::*)(const Vector2&)>(&PositionProxy::set)
+    lua.new_usertype<Vector2Ref>("Vector2Ref",
+        sol::no_constructor,
+    
+        "get",  &Vector2Ref::get,
+        "set",  sol::overload(
+            static_cast<void (Vector2Ref::*)(float, float)>(&Vector2Ref::set),
+            static_cast<void (Vector2Ref::*)(const Vector2&)>(&Vector2Ref::set)
         ),
+    
+        "x", sol::property(&Vector2Ref::getX, &Vector2Ref::setX),
+        "y", sol::property(&Vector2Ref::getY, &Vector2Ref::setY),
+    
         "move", sol::overload(
-            static_cast<void (PositionProxy::*)(float, float)>(&PositionProxy::move),
-            static_cast<void (PositionProxy::*)(const Vector2&)>(&PositionProxy::move)
+            static_cast<void (Vector2Ref::*)(float, float)>(&Vector2Ref::move),
+            static_cast<void (Vector2Ref::*)(const Vector2&)>(&Vector2Ref::move)
         ),
-
-        sol::meta_function::addition,       &PositionProxy::add,
-        sol::meta_function::subtraction,    &PositionProxy::sub,
-        sol::meta_function::multiplication, &PositionProxy::mul,
-        sol::meta_function::division,       &PositionProxy::div
-    );
-
-    lua.new_usertype<ScaleProxy>("ScaleProxy",
-        "x", sol::property(&ScaleProxy::getX, &ScaleProxy::setX),
-        "y", sol::property(&ScaleProxy::getY, &ScaleProxy::setY),
-
-        "set", sol::overload(
-            static_cast<void (ScaleProxy::*)(float, float)>(&ScaleProxy::set),
-            static_cast<void (ScaleProxy::*)(const Vector2&)>(&ScaleProxy::set)
-        ),
-        "move", sol::overload(
-            static_cast<void (ScaleProxy::*)(float, float)>(&ScaleProxy::move),
-            static_cast<void (ScaleProxy::*)(const Vector2&)>(&ScaleProxy::move)
-        ),
-
-        sol::meta_function::addition,       &ScaleProxy::add,
-        sol::meta_function::subtraction,    &ScaleProxy::sub,
-        sol::meta_function::multiplication, &ScaleProxy::mul,
-        sol::meta_function::division,       &ScaleProxy::div
+    
+        "length",     &Vector2Ref::length,
+        "distance",   &Vector2Ref::distance,
+        "normalized", &Vector2Ref::normalized,
+        "dot",        &Vector2Ref::dot,
+    
+        sol::meta_function::addition,       static_cast<Vector2 (Vector2Ref::*)(const Vector2&) const>(&Vector2Ref::operator+),
+        sol::meta_function::subtraction,    static_cast<Vector2 (Vector2Ref::*)(const Vector2&) const>(&Vector2Ref::operator-),
+        sol::meta_function::multiplication, static_cast<Vector2 (Vector2Ref::*)(float) const>(&Vector2Ref::operator*),
+        sol::meta_function::division,       static_cast<Vector2 (Vector2Ref::*)(float) const>(&Vector2Ref::operator/),
+    
+        sol::meta_function::equal_to,
+        static_cast<bool (Vector2Ref::*)(const Vector2&) const>(&Vector2Ref::operator==),
+    
+        sol::meta_function::to_string,
+        [](const Vector2Ref& r) {
+            Vector2 v = r.get();
+            return std::string("Vector2Ref(") + std::to_string(v.x) + ", " + std::to_string(v.y) + ")";
+        }
     );
 
     lua.new_usertype<SDL_Color>("Color",

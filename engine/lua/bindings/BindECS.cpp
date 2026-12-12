@@ -24,11 +24,11 @@ void LuaBindings::bindECS(sol::state& lua) {
 
     lua.new_usertype<Transform>("Transform",
         "position", sol::property(
-            [](Transform& self) { return PositionProxy{&self}; },
+            &Transform::getPositionRef,
             [](Transform& self, const Vector2& v) { self.setLocalPosition(v); }
         ),
         "scale", sol::property(
-            [](Transform& self) { return ScaleProxy{&self}; },
+            &Transform::getScaleRef,
             [](Transform& self, const Vector2& v) { self.setLocalScale(v); }
         ),
         "rotation", sol::property(
@@ -41,21 +41,23 @@ void LuaBindings::bindECS(sol::state& lua) {
     );
 
     lua.new_usertype<BoxCollider>("BoxCollider", sol::base_classes, sol::bases<Component>(),
-    "size", sol::property(
-        [](BoxCollider& self) { return self.size; },
-        [](BoxCollider& self, const Vector2& v) {
-            self.size = v;
-            self.rebuildBody();
-        }),
-    "isTrigger", &BoxCollider::isTrigger,
-    "rebuildBody", &BoxCollider::rebuildBody,
-    "overlap",sol::overload(
-        [](BoxCollider& self, BoxCollider& other) {
-            return IsColliding(&self, &other);
-        },
-        [](BoxCollider& self, Vector2& point) {
-            return IsColliding(&point, &self); 
-        })
+        "size",
+        sol::property(
+            &BoxCollider::getSizeRef,
+            [](BoxCollider& self, const Vector2& v) {
+                self.size = v;
+                self.rebuildBody();
+            }
+        ),
+        "isTrigger", &BoxCollider::isTrigger,
+        "rebuildBody", &BoxCollider::rebuildBody,
+        "overlap",sol::overload(
+            [](BoxCollider& self, BoxCollider& other) {
+                return IsColliding(&self, &other);
+            },
+            [](BoxCollider& self, Vector2& point) {
+                return IsColliding(&point, &self); 
+            })
     );
     
     lua.new_usertype<Button>("Button", 
@@ -152,11 +154,7 @@ void LuaBindings::bindECS(sol::state& lua) {
         ),
         "density", &Rigidbody::density,
         "friction", &Rigidbody::friction,
-        "velocity",
-        sol::property(
-            [](Rigidbody& self) -> Vector2 { return self.velocity; },
-            [](Rigidbody& self, const Vector2& value) { self.setVelocity(value); }
-        ),
+        "velocity", sol::property(&Rigidbody::getVelocityRef),
         "applyImpulse", &Rigidbody::applyImpulse,
         "setVelocity", &Rigidbody::setVelocity,
         "setDensity", &Rigidbody::setDensity,
