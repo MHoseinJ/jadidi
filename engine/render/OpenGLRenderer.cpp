@@ -7,6 +7,7 @@
 #include "core/Units.h"
 #include "glad/glad.h"
 #include "scene/GameObject.h"
+#include <SDL_error.h>
 #include <algorithm>
 #include <cmath>
 
@@ -29,6 +30,12 @@ OpenGLRenderer::~OpenGLRenderer() {
 }
 
 void OpenGLRenderer::init() {
+    context = SDL_GL_CreateContext(window);
+    if (!context) {
+        gameLog(std::string("Failed to create OpenGL context: ") + SDL_GetError(), ERROR);
+        return;
+    }
+
     if (SDL_GL_MakeCurrent(window, SDL_GL_GetCurrentContext()) != 0) {
         gameLog("Failed to make GL context current: " + std::string(SDL_GetError()), ERROR);
         return;
@@ -382,10 +389,10 @@ void OpenGLRenderer::drawScene(std::vector<std::unique_ptr<GameObject>>& objects
         Vector2 worldPos = obj->transform.getWorldPosition();
         Vector2 worldScale = obj->transform.getWorldScale();
         float worldRot = obj->transform.getWorldRotation();
-        
+
         const int w = static_cast<int>(sprite->srcRect.w * worldScale.x * camera.zoom);
         const int h = static_cast<int>(sprite->srcRect.h * worldScale.y * camera.zoom);
-        
+
         float relX = (worldPos.x - camera.transform.getWorldPosition().x) * camera.zoom * Units::PixelsPerMeter;
         float relY = (camera.transform.getWorldPosition().y - worldPos.y) * camera.zoom * Units::PixelsPerMeter;
 
@@ -422,10 +429,10 @@ void OpenGLRenderer::drawScene(std::vector<std::unique_ptr<GameObject>>& objects
         Vector2 worldPos = obj->transform.getWorldPosition();
         Vector2 worldScale = obj->transform.getWorldScale();
         float worldRot = obj->transform.getWorldRotation();
-        
+
         const int w = static_cast<int>(text->srcRect.w * worldScale.x * camera.zoom);
         const int h = static_cast<int>(text->srcRect.h * worldScale.y * camera.zoom);
-        
+
         float relX = (worldPos.x - camera.transform.getWorldPosition().x) * camera.zoom * Units::PixelsPerMeter;
         float relY = (camera.transform.getWorldPosition().y - worldPos.y) * camera.zoom * Units::PixelsPerMeter;
 

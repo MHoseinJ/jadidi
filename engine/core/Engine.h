@@ -11,6 +11,7 @@ extern SDL_Window* window;
 extern SDL_Renderer* renderer;
 extern std::unique_ptr<IRenderer> rendererInterface;
 extern std::optional<Physics> physics;
+extern SDL_GLContext context;
 
 // init window, audio, graphics and stuff
 int init();

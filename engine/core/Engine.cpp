@@ -26,12 +26,13 @@
 
 SDL_Window* window = nullptr;
 SDL_Renderer* renderer = nullptr;
+SDL_GLContext context = nullptr;
 std::unique_ptr<IRenderer> rendererInterface = nullptr;
 std::unique_ptr<ITextureBackend> textureBackend = nullptr;
 std::optional<Physics> physics;
 
 int init() {
-    
+
     Config cfg("config.json");
     if (!cfg.load()) {
         gameLog("config.json not found or corrupted. Creating default one.", WARNING);
@@ -90,7 +91,7 @@ int init() {
     } else {
         flags |= SDL_WINDOW_RESIZABLE;
     }
-    
+
     window = SDL_CreateWindow(title.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height, flags);
 
     if (!window) {
@@ -254,14 +255,14 @@ void run() {
         if (rendererInterface) {
             rendererInterface->beginFrame();
             rendererInterface->drawScene(gameScene.objects, camera);
-        
+
         #ifdef DEV_MODE
             if (physics.has_value()) {
                 rendererInterface->drawDebugPhysics(physics.value(), camera);
             }
             renderLog();
         #endif
-        
+
             rendererInterface->endFrame();
         }
 
