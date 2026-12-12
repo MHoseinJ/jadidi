@@ -41,6 +41,13 @@ void OpenGLRenderer::init() {
         return;
     }
 
+    if (SDL_GL_SetSwapInterval(1) != 0) {
+        gameLog(
+            "Failed to enable VSync: " + std::string(SDL_GetError()),
+            WARNING
+        );
+    }
+
     if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)) {
         gameLog("Failed to load GL functions", ERROR);
         return;
