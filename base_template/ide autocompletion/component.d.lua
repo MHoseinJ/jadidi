@@ -6,11 +6,16 @@
 ----   COMPONENT SYSTEM   ----
 ------------------------------
 
----Registers a global Lua function to `globalFunctions` in cpp and callable using `getRegisteredFunction` in lua.
+---Registers a global Lua function to `globalFunctions` in CPP and callable using `getRegisteredFunction` in Lua.
 ---Note: the lua function and the file it self should be loaded in the current scene
 ---@param name string The global name to register
 ---@param func function The function implementation
 function registerFunction(name, func) end
+
+---Retrieves a Lua function from CPP if available by name.
+---@param name string The global name that registered
+---@return function | nil if no function found returns nil
+function getRegisteredFunction(name) end
 
 ---@class Component
 ---The GameObject that owns this component
