@@ -258,7 +258,7 @@ Gives a `GameObject` a physical body. A `Rigidbody` requires a `BoxCollider` on 
 | `bodyType` | int | read/write | `0` static, `1` dynamic, `2` kinematic |
 | `density` | number | read/write | Body density. Assigning calls `setDensity` |
 | `friction` | number | read/write | Body friction. Assigning calls `setFriction` |
-| `velocity` | `Vector2` | read/write | Body velocity. Assigning calls `setVelocity` |
+| `velocity` | `Vector2Ref` | read/write | Body velocity. Any write calls `setVelocity` and updates the physics backend |
 
 ### Methods
 
@@ -277,6 +277,12 @@ Gives a `GameObject` a physical body. A `Rigidbody` requires a `BoxCollider` on 
 - `Update` reads position and velocity from the physics engine and writes position to the `Transform`. Scripts that assign `owner.transform.position` will fight the physics engine; use `velocity` or `applyImpulse` instead.
 - **Dynamic bodies cannot be attached to child objects.** If `bodyType` is `Dynamic` (`2`) and the owner has a parent, the engine logs to `std::cerr`, does not create the physics body, and returns from `OnCreate`. The component is still attached, but `Update` will call into the physics engine with an invalid body handle. **The engine aborts on the next frame** with a Box2D assertion (`b2Body_IsValid`, usually `SIGILL`). `Static` and `Kinematic` bodies are not restricted.
 - The check runs only in `OnCreate`. Calling `setBodyType(Dynamic)` on a child later does not re-trigger it; it forwards to the physics engine. Because the child's body was never created, this will also lead to invalid-body use. Do not use dynamic bodies on children, whether via JSON or via script.
+
+- `velocity` is a `Vector2Ref`. All of the following update the physics body:
+  `rb.velocity = Vector2.new(vx, vy)`, `rb.velocity:set(vx, vy)`,
+  `rb.velocity.x = vx`, `rb.velocity += delta`. Reading `rb.velocity:get()`
+  returns a plain `Vector2` snapshot that is **not** connected to the body —
+  mutating it does nothing.
 
 ## LuaComponent
 

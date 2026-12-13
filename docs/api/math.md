@@ -45,34 +45,88 @@ Both fields are writable.
 
 The operators are bound to `Vector2`'s corresponding member operators. Vector + vector and vector - vector are supported; multiplication and division are by scalar.
 
-## PositionProxy
+## Vector2Ref
 
-The type returned by `Transform.position`. It behaves like a mutable
-`Vector2` for local position, but it is a distinct user type: it has
-`x` and `y` fields, `set`, `move`, and the arithmetic operators — but
-**not** the read-only `Vector2` helpers (`length`, `normalized`,
-`distance`, `dot`).
+`Vector2Ref` is a live reference to a `Vector2` property. It is returned by
+`Transform.position`, `Transform.scale`, `Rigidbody.velocity`, and
+`BoxCollider.size`.
+
+Reads return a **snapshot** — a plain `Vector2` value. Writes are routed
+back through the owner, so the owner's side effects (`markDirty`,
+`setVelocity`, `rebuildBody`, …) always run. You never get a raw mutable
+reference to the engine's internal `Vector2`, so it is impossible to
+silently bypass a setter.
 
 ### Fields
+
 | Field | Type | Description |
 |-------|------|-------------|
-| `x` | number | X component (writable) |
-| `y` | number | Y component (writable) |
+| `x` | number | X component (writable; the write goes through the owner) |
+| `y` | number | Y component (writable; the write goes through the owner) |
 
 ### Methods
+
 | Method | Signature | Description |
 |--------|-----------|-------------|
-| `set` | `p:set(x, y)` or `p:set(v)` | Sets both components |
-| `move` | `p:move(dx, dy)` or `p:move(diff)` | Moves by a delta |
+| `get` | `r:get()` | Returns the current value as a plain `Vector2` |
+| `set` | `r:set(x, y)` or `r:set(v)` | Replaces both components (calls the owner's setter) |
+| `move` | `r:move(dx, dy)` or `r:move(diff)` | Moves by a delta (calls the owner's setter) |
+| `length` | `r:length()` | Length of the current value |
+| `distance` | `r:distance(other)` | Distance to another `Vector2` |
+| `dot` | `r:dot(other)` | Dot product with another `Vector2` |
+| `normalized` | `r:normalized()` | Returns a unit-length **copy** (`Vector2`); does not mutate the property |
 
 ### Operators
-`p + v`, `p - v`, `p * number`, `p / number` return a `Vector2`.
 
-## ScaleProxy
+| Operator | Result | Mutates the property? |
+|----------|--------|----------------------|
+| `r + v` | `Vector2` | No |
+| `r - v` | `Vector2` | No |
+| `r * number` | `Vector2` | No |
+| `r / number` | `Vector2` | No |
 
-The type returned by `Transform.scale`. Same shape as `PositionProxy`:
-`x`, `y`, `set`, `move`, and the same operators. Use it to read or
-write an object's local scale.
+The arithmetic operators are **non-mutating**: they read a snapshot, apply the
+operation to it, and return a plain `Vector2`. This means `r + v` is a value,
+not a reference — mutating the result does not touch the property.
+
+### How compound assignment actually works in Lua
+
+Lua has no `+=` operator. Writing
+
+```lua
+rb.velocity += Vector2.new(5, 0)
+```
+
+which means: read the proxy, do `+` (returns a plain `Vector2`), then
+**assign** that `Vector2` back to `rb.velocity`. The assignment triggers the
+`sol::property` setter on `Rigidbody`, which calls `setVelocity` — so the
+physics backend *is* updated. The side effect fires because of the assignment,
+not because of the `+`.
+
+This is why `Vector2Ref` does not register any Lua metamethod for `+=`, `-=`,
+etc.: Lua would never call them. The C++ `Vector2Ref` does have `+=` and
+friends for C++ callers, but they are not part of the Lua API.
+
+### Why not just return `Vector2&`?
+
+Because Lua could then call `r:set(50, 0)` on the raw reference, which mutates
+the field without invoking the owner's setter — the physics engine, the dirty
+flag, or the collider rebuild would never see the change. `Vector2Ref` closes
+that hole by construction: there is no way to obtain a mutable reference to the
+underlying `Vector2` from Lua.
+
+### Lifetime
+
+A `Vector2Ref` holds a `GameObjectHandle`, not a raw pointer. If the owning
+object is destroyed while Lua still holds the reference:
+
+- `get()` returns a neutral value (`(0,0)` for position/velocity/size,
+  `(1,1)` for scale).
+- Every write becomes a no-op.
+- No crash, no log spam.
+
+If you remove the *component* but keep the `GameObject`, the same rule applies:
+reads return the neutral value, writes do nothing.
 
 ## Color
 

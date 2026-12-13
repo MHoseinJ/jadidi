@@ -60,86 +60,66 @@ function Vector2:__mul(scalar) end
 function Vector2:__div(scalar) end
 
 -------------------------------------------------
--- PositionProxy: returned by Transform.position
+-- Vector2Ref: returned by Transform.position,
+-- Transform.scale, Rigidbody.velocity, BoxCollider.size
 -------------------------------------------------
 
----@class PositionProxy
----The x component of the position
+---@class Vector2Ref
+---A live view of a Vector2 property. Reading returns a snapshot;
+---every write is routed back to the owner so its side effects run.
+---The x component of the property
 ---@field x number
----The y component of the position
+---The y component of the property
 ---@field y number
-PositionProxy = {}
+Vector2Ref = {}
+
+---Returns the current value as a plain Vector2 snapshot.
+---@return Vector2
+function Vector2Ref:get() end
 
 ---@param x number
 ---@param y number
-function PositionProxy:set(x, y) end
+function Vector2Ref:set(x, y) end
 
 ---@param v Vector2
-function PositionProxy:set(v) end
+function Vector2Ref:set(v) end
 
 ---@param dx number
 ---@param dy number
-function PositionProxy:move(dx, dy) end
+function Vector2Ref:move(dx, dy) end
 
 ---@param diff Vector2
-function PositionProxy:move(diff) end
+function Vector2Ref:move(diff) end
+
+---@return number
+function Vector2Ref:length() end
+
+---@param other Vector2
+---@return number
+function Vector2Ref:distance(other) end
+
+---@param other Vector2
+---@return number
+function Vector2Ref:dot(other) end
+
+---@return Vector2
+function Vector2Ref:normalized() end
 
 ---@param other Vector2
 ---@return Vector2
-function PositionProxy:__add(other) end
+function Vector2Ref:__add(other) end
 
 ---@param other Vector2
 ---@return Vector2
-function PositionProxy:__sub(other) end
+function Vector2Ref:__sub(other) end
 
 ---@param scalar number
 ---@return Vector2
-function PositionProxy:__mul(scalar) end
+function Vector2Ref:__mul(scalar) end
 
 ---@param scalar number
 ---@return Vector2
-function PositionProxy:__div(scalar) end
-
-----------------------------------------------
--- ScaleProxy: returned by Transform.scale
-----------------------------------------------
-
----@class ScaleProxy
----The x component of the scale
----@field x number
----The y component of the scale
----@field y number
-ScaleProxy = {}
-
----@param x number
----@param y number
-function ScaleProxy:set(x, y) end
-
----@param v Vector2
-function ScaleProxy:set(v) end
-
----@param dx number
----@param dy number
-function ScaleProxy:move(dx, dy) end
-
----@param diff Vector2
-function ScaleProxy:move(diff) end
-
----@param other Vector2
----@return Vector2
-function ScaleProxy:__add(other) end
-
----@param other Vector2
----@return Vector2
-function ScaleProxy:__sub(other) end
-
----@param scalar number
----@return Vector2
-function ScaleProxy:__mul(scalar) end
-
----@param scalar number
----@return Vector2
-function ScaleProxy:__div(scalar) end
+function Vector2Ref:__div(scalar) end
 
 ---@class Color
 ---@field r integer

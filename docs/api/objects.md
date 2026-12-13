@@ -42,14 +42,35 @@ Every `GameObject` has one `Transform`, exposed as `obj.transform`. It stores lo
 
 | Property | Type | Access | Description |
 |----------|------|--------|-------------|
-| `position` | `PositionProxy` | read/write | Local position (assigning calls `setLocalPosition`) |
-| `scale`    | `ScaleProxy`    | read/write | Local scale (assigning calls `setLocalScale`) |
+| `position` | `Vector2Ref` | read/write | Local position. Any write calls `setLocalPosition` |
+| `scale`    | `Vector2Ref` | read/write | Local scale. Any write calls `setLocalScale` |
 | `rotation` | number | read/write | Local rotation in degrees (assigning calls `setLocalRotation`) |
 | `worldPosition` | `Vector2` | read-only | World position |
 | `worldScale` | `Vector2` | read-only | World scale |
 | `worldRotation` | number | read-only | World rotation in degrees |
 
 Assigning `obj.transform = other` (via the `GameObject` handle) copies the whole transform.
+
+### Mutating `position` and `scale`
+
+`position` and `scale` are `Vector2Ref` values, not plain `Vector2`s. Every
+form of mutation reaches `setLocalPosition` / `setLocalScale`, and therefore
+`markDirty` and child-transform invalidation:
+
+```lua
+obj.transform.position:set(10, 20)
+obj.transform.position.x = 50
+obj.transform.position += Vector2.new(1, 0)   -- see math.md for why this works
+obj.transform.scale = Vector2.new(2, 2)       -- old form still works
+```
+
+To get a plain Vector2 you can store and mutate freely, take a snapshot:
+lua
+
+```lua
+local p = obj.transform.position:get()   -- Vector2, not connected to the transform
+p.x = 999                                 -- does nothing to the transform
+```
 
 ### Notes
 
