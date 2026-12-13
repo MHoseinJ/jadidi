@@ -6,7 +6,7 @@
 ----   COMPONENT SYSTEM   ----
 ------------------------------
 
----Registers a global Lua function callable from scripts.
+---Registers a global Lua function to `globalFunctions` in cpp and callable using `getRegisteredFunction` in lua.
 ---Note: the lua function and the file it self should be loaded in the current scene
 ---@param name string The global name to register
 ---@param func function The function implementation

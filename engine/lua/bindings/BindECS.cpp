@@ -20,6 +20,11 @@ void LuaBindings::bindECS(sol::state& lua) {
         LuaApi::registerGlobalFunction(name, func);
     };
 
+    lua["getRegisteredFunction"] = [](const std::string& name) -> sol::object {
+        auto fn = LuaApi::getGlobalFunction(name);
+        return fn.valid() ? sol::make_object(fn.lua_state(), fn) : sol::nil;
+    };
+
     lua.new_usertype<Component>("Component");
 
     lua.new_usertype<Transform>("Transform",
