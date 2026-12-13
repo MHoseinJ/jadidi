@@ -4,7 +4,7 @@ This section documents the Lua-facing API of Jadidi. Every entry has been verifi
 
 ## Global namespaces
 
-- [Engine Overview](engine.md) — `Log`, `State`, `Input`, `Key`, `Mouse`, `Json`, `Engine`, `Screen`, `Scene`, `Objects`, `Physics`, `AudioSystem`, `Camera`, `registerFunction`, `isValid`
+- [Engine Overview](engine.md) — `Log`, `State`, `Input`, `Key`, `Mouse`, `Json`, `Engine`, `Screen`, `Scene`, `Objects`, `Physics`, `AudioSystem`, `Camera`, `registerFunction`, `getRegisteredFunction`, `isValid`
 - [Lifecycle](lifecycle.md) — process startup, main loop, scene loading, and per-script hooks
 
 ## Types

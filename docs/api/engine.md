@@ -22,6 +22,7 @@ This page lists the global namespaces and objects that Jadidi exposes to Lua. Al
 | `AudioSystem` | Sound loading |
 | `Camera` | The active camera |
 | `registerFunction` | Registers a named global function |
+| `getRegisteredFunction` | retrieves a registered function |
 | `isValid` | Checks whether an object handle is valid |
 
 ## Log
@@ -189,6 +190,10 @@ Loaded sounds can be played through an `Audio` component by setting its `name`.
 ## registerFunction
 
 `registerFunction(name, func)` stores `func` under `name` for later retrieval by the engine. It is used by the engine to look up global Lua functions by name.
+
+## getRegisteredFunction
+
+`getRegisteredFunction(name)` will return a lua function stored in `globalFunctions` and if there is no function with this name stored in `globalFunctions` it will return nil and prints an error
 
 ## Standard Lua libraries
 
