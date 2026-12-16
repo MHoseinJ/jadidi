@@ -11,7 +11,7 @@ public:
     }
 
     // load a scene from JSON file
-    void loadScene(const std::string& sceneName);
+    bool loadScene(const std::string& sceneName);
     void requestSwitchScene(const std::string& sceneName);
     void processPendingScene();
 

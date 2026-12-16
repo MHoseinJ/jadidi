@@ -152,7 +152,12 @@ void run() {
     bool running = true;
     Timer::initTimer();
     Lua::init();
-    SceneManager::getInstance().loadScene("home");
+    
+    auto sceneLoaded = SceneManager::getInstance().loadScene("home");
+    if (!sceneLoaded) {
+        gameLog("You need a file named 'home.json' placed in your Scenes/ directory", ERROR);
+        return;
+    }
     Scene& gameScene = SceneManager::getInstance().getCurrentScene();
 
     while (running) {

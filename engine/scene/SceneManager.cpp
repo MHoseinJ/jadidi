@@ -107,7 +107,7 @@ bool SceneManager::saveScene(const std::string& sceneName)
     return true;
 }
 
-void SceneManager::loadScene(const std::string& sceneName)
+bool SceneManager::loadScene(const std::string& sceneName)
 {
     currentScene.onExit();
     currentScene.objects.clear();
@@ -120,7 +120,7 @@ void SceneManager::loadScene(const std::string& sceneName)
 
     if (!data.isValid()) {
         gameLog("Failed to load scene: " + sceneName, ERROR);
-        return;
+        return false;
     }
 
     try {
@@ -152,7 +152,7 @@ void SceneManager::loadScene(const std::string& sceneName)
                 "Scene file missing 'objects' array",
                 ERROR
             );
-            return;
+            return false;
         }
 
         Json objectsArray = data.getArray("objects");
@@ -378,6 +378,8 @@ void SceneManager::loadScene(const std::string& sceneName)
     );
 
     currentScene.onEnter();
+
+    return true;
 }
 
 void SceneManager::requestSwitchScene(const std::string& sceneName) {
