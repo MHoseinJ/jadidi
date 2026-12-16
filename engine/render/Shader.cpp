@@ -10,6 +10,11 @@ Shader::Shader(const char* vertexPath, const char* fragmentPath) {
     const auto vertexSource = fs::readLines(vertexPath);
     const auto fragmentSource = fs::readLines(fragmentPath);
 
+    if (vertexSource.empty() || fragmentSource.empty()) {
+        gameLog(std::string("Shader source empty for: ") + vertexPath + "/" + fragmentPath, ERROR);
+        return;
+    }
+    
     std::string vertexCode;
     for (const auto& line : vertexSource) {
         vertexCode += line + "\n";
